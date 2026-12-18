@@ -1,0 +1,142 @@
+* Calamity Claude
+
+Notes and adventures on setting up Docker containers to run Claude code in for work tasks.
+
+* Sandboxing
+
+** Dedicated Account
+
+We create an account called ~bot~ adding it to the ~docker~ group. This will by default use the [[id:9c6257dc-cbef-4291-8369-b3dc6c173cf2][Bash]] shell.
+
+#+CAPTION: Create a dedicated account for running the Docker container under.
+#+begin_example
+useradd -G docker -m bot
+#+end_example
+
+Add your existing user to the ~bot~ group so you can ~sudo su bot~ (this may require completely logging out and back in
+or restarting the system).
+
+#+CAPTION: Create ECDSA SSH keys and give a password when prompted.
+#+begin_example
+mkdir ~/.ssh
+ssh-keygen -t ecdsa -b 384 -a 100
+#+end_example
+
+** Docker
+
+Opted to use ~docker-compose~ so I've a reproducible environment to spin up. This is configured using the ~compose.yaml~ below.
+
+**NB** - Whilst GitHub renders ~.org~ files it doesn't appear to understand the ~#+INCLUDE:~ directive so the files
+aren't in-lined. Use the links to view them instead if reading this on GitHub.
+
+*** [[file:docker/compose.yaml][~compose.yaml~]]
+
+This sets environment variables in the ~.env~ file
+
+#+CAPTION: ~compose.yaml~ allowing user ~arch~ to ssh
+#+INCLUDE: "./docker/compose.yaml" example yaml
+
+*** [[file:docker/.env][~.env~]]
+
+Environment variables.
+
+#+CAPTION: ~.env~ file for setting environment variables used by ~compose.yaml~
+#+INCLUDE: "./docker/.env" example bash
+
+*** [[file:docker/setup.sh][~setup.sh~]]
+
+It runs the ~setup.sh~ script which does the following...
+
+1. Install ~openssh~, ~git~, ~curl~ and ~uv~ using ~pacman~
+2. Gets the host ~UID~ and ~GID~ so these can be used within the container and file permissions won't be a problem.
+3. Uses the host ~UID~/~GID~ to create a user ~dev~ (~${HOME}~ is ~/home/dev~)
+4. Adds the ~${HOME}/.local.bin~ directory to the ~${PATH}~ variable.
+5. Installs claude code using the install script.
+6. Generates SSH host keys for ECDSA and MLDSA44-ED25519 algorithms
+7. Starts the ~sshd~ server in the foreground using ~sshd_config~.
+
+#+CAPTION: ~setup.sh~ for starting the docker container
+#+INCLUDE: "./docker/setup.sh" example bash
+
+*** [[file:docker/sshd_config][~sshd_config~]]
+
+Custom ~sshd~ configuration that is used by ~setup.sh~ when starting the ~sshd~ service.
+
+#+CAPTION: ~sshd_config~.
+#+INCLUDE: "./docker/sshd_config" example conf
+
+*** Starting Docker container
+
+In the directory with the above files bring up the container.
+
+#+CAPTION: Starting Docker container.
+#+begin_example shell
+docker compose up -d
+#+end_example
+
+You can check the progress/status of the ~setup.sh~ script.
+
+#+CAPTION: Checking log files from container.
+#+begin_example
+docker compose logs arch -f
+#+end_example
+
+You can run arbitrary commands as the ~dev~ user within the container using.
+
+#+CAPTION: Running commands in container as user ~dev~
+#+begin_example
+docker compose exec arch ls -l /etc/ssh/authorized_keys/
+#+end_example
+
+Set the ~root~ password within the container.
+
+#+CAPTION: Setting ~root~ password within container
+#+begin_example
+docker compose exec arch passwd root
+#+end_example
+
+Stop the container
+
+#+CAPTION: Stopping the ~arch~ container
+#+begin_example
+docker compose down arch
+#+end_example
+
+**** General form of commands/sub-commands
+
+#+CAPTION: ~docker compose~ commands
+#+begin_example
+docker compose <action> <container> [options]
+#+end_example
+
+*** SSH into container
+
+You should now be able to SSH into the container from the ~bot~ account.
+
+#+CAPTION: SSH into Arch Linux docker container
+#+begin_example
+sudo su bot
+ssh -p 2222 dev@localhost
+#+end_example
+
+** Just
+
+I've a terrible memory for commands (there are too many, particularly when its for something I don't do regularly) so
+have created a [~.justfile~](https://just.systems/man/en/) to sit alongside the configuration files.
+
+#+CAPTION: ~.justfile~
+#+INCLUDE "./docker/.justfile" example just
+
+* Emacs Configuration
+
+Ultimately I want to be able to access the container from Emacs, working with files and managing them with [[https://magit.vc][Magit]].
+
+* Links
+
++ [[https://code.claude.com/docs/en/sandbox-environments][Claude Docs : Sandbox Environments]]
+
+** Emacs
+
++ [[https://github.com/emacs-pe/docker-tramp.el][docker-tramp.el]]
++ [[https://www.emacswiki.org/emacs/TrampAndDocker][EmacsWiki: Tramp And Docker]]
++ [[https://emacs.stackexchange.com/questions/19431/tramp-method-for-docker][networking - Tramp method for Docker - Emacs Stack Exchange]]

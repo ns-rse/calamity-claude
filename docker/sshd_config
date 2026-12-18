@@ -1,0 +1,41 @@
+# Complete sshd config for the container. Nothing else is included.
+
+Port 22
+
+# Host keys, created by setup.sh on first start.
+HostKey /etc/ssh/hostkeys/ssh_host_mldsa44_ed25519_key
+HostKey /etc/ssh/hostkeys/ssh_host_ecdsa_key
+
+# Host key signature algorithms offered, post-quantum hybrid first. The
+# ssh-mldsa44-ed25519 name is the one used from OpenSSH 10.6 onwards (10.4 and
+# 10.5 called it ssh-mldsa44-ed25519@openssh.com); older sshd rejects this line.
+# All three ECDSA curves are listed so whichever size ssh-keygen made is covered.
+HostKeyAlgorithms ssh-mldsa44-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521
+
+# Key exchange: hybrid post-quantum ML-KEM-768 + X25519 only. Clients older
+# than OpenSSH 9.9 don't support it and will be unable to connect.
+KexAlgorithms mlkem768x25519-sha256
+
+# Key-only login, as "dev" only.
+AllowUsers dev
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+UsePAM no
+
+# Your public key is bind-mounted here read-only by compose.yaml.
+AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+
+# No agent, port or X11 forwarding, so nothing in the container can use your
+# host SSH keys or tunnel through your machine.
+AllowAgentForwarding no
+AllowTcpForwarding no
+X11Forwarding no
+PermitTunnel no
+
+# Lets editors (e.g. VS Code Remote-SSH, sshfs) transfer files.
+Subsystem sftp internal-sftp
+
+LogLevel INFO
