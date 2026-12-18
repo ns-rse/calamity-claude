@@ -5,9 +5,8 @@
 set -eu
 
 if [ ! -f /etc/setup-done ]; then
-    # Update the system; install the SSH server, git, and curl.
-    # Add your own toolchains to this line (e.g. python nodejs npm).
-    pacman -Syu --noconfirm --needed openssh git curl uv
+    # Update the system; install the SSH server, git, and curl and more
+    pacman -Syu --noconfirm --needed openssh git curl bat difftastic emacs just lsd most  uv which
     pacman -Scc --noconfirm
 
     # User "dev" with your host UID/GID, so project files stay owned by you.
@@ -41,6 +40,15 @@ for key_algo in ecdsa mldsa44-ed25519; do
         }
     fi
 done
+
+# Create configuration directories and copy files
+if [ ! -f /home/dev/.config/git/config ]; then
+    install -d -o dev -g dev -m 755 /home/dev/.config/git
+    install -o dev -g dev -m 644 /opt/setup/git_ignore /home/dev/.config/git/ignore
+    install -o dev -g dev -m 644 /opt/setup/git_config /home/dev/.config/git/config
+    install -o dev -g dev -m 644 /opt/setup/bash_aliases /home/dev/.bash_aliases
+    install -o dev -g dev -m 644 /opt/setup/bashrc /home/dev/.bashrc
+fi
 
 # Copy the Public SSH key mounted at /opt/setup/dev.pub and set the correct permissions
 install -d -o root -g root -m 755 /etc/ssh/authorized_keys

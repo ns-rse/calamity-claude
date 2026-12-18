@@ -39,6 +39,23 @@ services:
         # creating an empty directory in its place.
         bind:
           create_host_path: false
+      # Add configuration files to /opt/setup
+      - type: bind
+        source: ../git/ignore
+        target: /opt/setup/git_ignore
+        read_only: true
+      - type: bind
+        source: ../git/config
+        target: /opt/setup/git_config
+        read_only: true
+      - type: bind
+        source: ../bash/.bash_aliases
+        target: /opt/setup/bash_aliases
+        read_only: true
+      - type: bind
+        source: ../bash/.bashrc
+        target: /opt/setup/bashrc
+        read_only: true
       # Persistent SSH host key for this project's container.
       - hostkeys:/etc/ssh/hostkeys
       # dev's home: Claude Code install + login, shared by all project containers.

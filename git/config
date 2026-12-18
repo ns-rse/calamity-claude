@@ -1,0 +1,76 @@
+[column]
+    ui = auto
+[core]
+    editor = nano
+    # sshCommand = ssh -i ~/.ssh/id_ed25519 -F /dev/null
+    attributesFile = $HOME/.gitattributes
+    autocrlf = input
+    excludesFile = ~/.config/git/ignore
+    compression = 9
+    # pager = delta
+[branch]
+    sort = -committerdate
+[color]
+    ui = auto
+[credential]
+    helper = cache
+[delta] # https://github.com/dandavison/delta
+    navigate = true
+    dark = true
+    side-by-side = true
+[interactive]
+    diffFilter = delta --color-only
+[help]
+    autocorrect = prompt
+[init]
+    defaultBranch = main
+[log]
+    date = iso
+[merge]
+    conflictStyle = diff3
+[pack]
+    window = 0
+    windowMemory = 100m
+    packSizeLimit = 100m
+    threads = 1
+[fetch]
+    # https://dillionmegida.com/p/delete-outdated-branches/
+    prune = true
+[pull]
+    # https://megakemp.com/2019/03/20/the-case-for-pull-rebase/
+    rebase = true
+[push]
+    default = simple
+    autoSetupRemote = true
+[rebase]
+    autostash = true
+    autosquash = true
+    updateRefs = true
+[rerere]
+    enabled = true
+    autoupdate = true
+[remote]
+    pushDefault = origin
+[remote "origin"]
+    prune = true
+    fetch = +refs/notes/*:refs/notes/*
+[tag]
+    # sort = -version:refname
+    sort = -committerdate
+    gpgsign = true
+[diff]
+    external = difft
+    tool = difftastic
+    word-diff = color
+    # https://sergiswriting.com/better-colors-for-moved-text-in-git/
+    color-moved = zebra
+    color-moved-ws = allow-indentation-change
+[maintenance]
+    auto = true
+    strategy = incremental
+[notes]
+    displayRef = refs/notes/*
+[alias]
+    sw = switch
+    conf = config --list --show-scope --show-origin
+	lol = log --graph --pretty=format:\"%C(yellow)%h\\ %C(green)%ad%Cred%d\\ %Creset%s%Cblue\\ <%cn>\" --decorate
